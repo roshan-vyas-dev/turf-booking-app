@@ -234,7 +234,10 @@ const cancelBooking = async (req, res) => {
 
 const getAllBookings = async (req, res) => {
   try {
-    const bookings = await Booking.find().populate("user").populate("turf");
+    const bookings = await Booking.find()
+  .populate("user")
+  .populate("turf")
+  .sort({ createdAt: -1 });
     return res.status(200).json({ bookings });
   } catch (error) {
     return res.status(500).json({ message: error.message });
