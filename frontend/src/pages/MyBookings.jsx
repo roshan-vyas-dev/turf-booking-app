@@ -139,6 +139,10 @@ function MyBookings() {
                       };
                       const razorpay = new window.Razorpay(options);
 
+                      razorpay.on("payment.failed", function (response) {
+                        alert("Payment failed: " + response.error.description);
+                      });
+
                       razorpay.open();
                     } catch (error) {
                       console.log(error.response.data);
