@@ -26,6 +26,11 @@ const BookingSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    amount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
     status: {
       type: String,
       enum: ["pending", "confirmed", "cancelled"],
@@ -36,6 +41,12 @@ const BookingSchema = new mongoose.Schema(
       type: String,
       enum: ["pending", "paid", "failed"],
       default: "pending",
+      required: true,
+    },
+    refundStatus: {
+      type: String,
+      enum: ["not_required","pending","refunded"],
+      default: "not_required",
       required: true,
     },
 

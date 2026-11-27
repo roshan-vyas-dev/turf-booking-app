@@ -7,6 +7,8 @@ import Register from "./pages/Register";
 import TurfDetails from "./pages/TurfDetails";
 import ManageTurfs from "./pages/admin/ManageTurfs";
 import ManageBookings from "./pages/admin/ManageBookings";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 function App() {
   return (
@@ -19,8 +21,12 @@ function App() {
         <Route path="/turfs/:id" element={<TurfDetails />} />
 
         {/* admin */}
-        <Route path="/admin/turfs" element={<ManageTurfs />} />
-        <Route path="/admin/bookings" element={<ManageBookings />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="turfs" element={<ManageTurfs />} />
+          <Route path="bookings" element={<ManageBookings />} />
+        </Route>
+        
       </Routes>
     </div>
   );

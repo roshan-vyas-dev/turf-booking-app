@@ -33,8 +33,8 @@ const createPaymentOrder = async (req, res) => {
       });
     }
 
-    const amount = booking.turf.pricePerHour;
-    const amountInPaise = amount * 100;
+    const amount = booking.amount;
+    const amountInPaise = Math.round(amount * 100);
 
     const order = await razorpay.orders.create({
       amount: amountInPaise,
@@ -121,7 +121,41 @@ const verifyPayment = async (req, res) => {
   });
 };
 
+const handlePaymentFailure = async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id);
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (booking.user.toString() !== req.user.userId) {
+      return res.status(403).json({ message: "Not allowed" });
+    }
+
+    if (booking.paymentStatus === "paid") {
+      return res.status(400).json({ message: "Booking is already paid" });
+    }
+
+    const { razorpay_order_id } = req.body;
+
+    if (!razorpay_order_id || razorpay_order_id !== booking.razorpayOrderId) {
+      return res.status(400).json({ message: "Invalid payment order" });
+    }
+
+    booking.paymentStatus = "failed";
+    await booking.save();
+
+    return res.status(200).json({
+      message: "Payment failure recorded",
+      booking,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   createPaymentOrder,
-  verifyPayment,
+  verifyPayment,handlePaymentFailure
 };

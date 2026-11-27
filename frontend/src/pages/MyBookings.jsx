@@ -3,10 +3,18 @@ import { useState, useEffect, useCallback } from "react";
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const fetchBookings = useCallback(async () => {
-    const response = await api.get("/api/bookings/my");
-    setBookings(response.data.bookings);
+    try {
+      const response = await api.get("/api/bookings/my");
+      setBookings(response.data.bookings);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to load bookings");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -30,7 +38,11 @@ function MyBookings() {
         </div>
       </div>
 
-      {bookings.length === 0 ? (
+      {loading ? (
+        <p>Loading bookings...</p>
+      ) : error ? (
+        <p className="text-red-600">{error}</p>
+      ) : bookings.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
           <h2 className="text-xl font-bold text-gray-800">No bookings yet</h2>
           <p className="mt-2 text-gray-500">
@@ -48,6 +60,10 @@ function MyBookings() {
             </h2>
             <p className="mt-1 text-sm text-gray-500">
               {booking.turf.location}
+            </p>
+
+            <p className="mt-2 font-semibold text-gray-900">
+              Amount: ₹{booking.amount}
             </p>
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -139,7 +155,20 @@ function MyBookings() {
                       };
                       const razorpay = new window.Razorpay(options);
 
-                      razorpay.on("payment.failed", function (response) {
+                      razorpay.on("payment.failed", async function (response) {
+                        try {
+                          await api.post(
+                            `/api/payments/${booking._id}/failed`,
+                            {
+                              razorpay_order_id: order.id,
+                            },
+                          );
+
+                          await fetchBookings();
+                        } catch (error) {
+                          console.log(error.response?.data || error.message);
+                        }
+
                         alert("Payment failed: " + response.error.description);
                       });
 

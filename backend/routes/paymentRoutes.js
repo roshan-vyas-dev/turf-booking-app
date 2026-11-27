@@ -5,11 +5,13 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 const {
   createPaymentOrder,
-  verifyPayment,
+  verifyPayment,handlePaymentFailure
 } = require("../controllers/paymentController");
 
 router.post("/:id/order", authMiddleware, createPaymentOrder);
 
 router.post("/:id/verify", authMiddleware, verifyPayment);
+
+router.post("/:id/failed", authMiddleware, handlePaymentFailure);
 
 module.exports = router;

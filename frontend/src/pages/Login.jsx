@@ -1,8 +1,11 @@
 import { useState } from "react";
 import api from "../api/axios";
 import { Link, useNavigate } from "react-router-dom";
+import useAuth from "../context/useAuth.js";
 
 function Login() {
+  const { login } = useAuth();
+
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,9 +21,14 @@ function Login() {
         password,
       });
 
-      localStorage.setItem("token", response.data.token);
+      login(response.data.user, response.data.token);
       setError("");
-      navigate("/");
+
+      if (response.data.user.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     }

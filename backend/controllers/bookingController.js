@@ -137,6 +137,7 @@ const createBooking = async (req, res) => {
       bookingDate: normalizedBookingDate,
       startTime,
       endTime,
+      amount: selectedTurf.pricePerHour,
     });
 
     return res.status(201).json({
@@ -217,6 +218,11 @@ const cancelBooking = async (req, res) => {
     }
 
     booking.status = "cancelled";
+    if (booking.paymentStatus === "paid") {
+      booking.refundStatus = "pending";
+    } else {
+      booking.refundStatus = "not_required";
+    }
     await booking.save();
 
     return res
@@ -232,12 +238,47 @@ const cancelBooking = async (req, res) => {
   }
 };
 
+const processRefund = async (req, res) => {
+  try {
+    const bookingId = req.params.id;
+    const booking = await Booking.findById(bookingId);
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (booking.status !== "cancelled") {
+      return res
+        .status(400)
+        .json({ message: "Only cancelled bookings can be refunded" });
+    }
+
+    if (booking.paymentStatus !== "paid") {
+      return res
+        .status(400)
+        .json({ message: "Only paid bookings can be refunded" });
+    }
+
+    if (booking.refundStatus !== "pending") {
+      return res.status(400).json({ message: "Refund is not pending" });
+    }
+
+    booking.refundStatus="refunded";
+    await booking.save();
+
+    return res.status(200).json({message:"Refund processed successfully",booking})
+
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 const getAllBookings = async (req, res) => {
   try {
     const bookings = await Booking.find()
-  .populate("user")
-  .populate("turf")
-  .sort({ createdAt: -1 });
+      .populate("user")
+      .populate("turf")
+      .sort({ createdAt: -1 });
     return res.status(200).json({ bookings });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -250,4 +291,5 @@ module.exports = {
   getBookingById,
   cancelBooking,
   getAllBookings,
+  processRefund
 };
