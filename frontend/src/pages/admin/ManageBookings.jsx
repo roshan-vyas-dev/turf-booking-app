@@ -5,6 +5,7 @@ function ManageBookings() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refundingId, setRefundingId] = useState(null);
 
   useEffect(() => {
     api
@@ -37,6 +38,32 @@ function ManageBookings() {
     } catch (error) {
       console.log(error.message);
       setError("Failed to cancel booking. Please try again.");
+    }
+  };
+
+  const handleProcessRefund = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to process this refund?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setRefundingId(id);
+
+      await api.patch(`/api/bookings/${id}/refund`);
+
+      setBookings((prevBookings) =>
+        prevBookings.map((booking) =>
+          booking._id === id
+            ? { ...booking, refundStatus: "refunded" }
+            : booking,
+        ),
+      );
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to process refund.");
+    } finally {
+      setRefundingId(null);
     }
   };
 
@@ -109,7 +136,26 @@ function ManageBookings() {
                   <p className="text-gray-600">
                     Payment: {booking.paymentStatus}
                   </p>
+
+                  <p className="text-gray-600">
+                    Refund: {booking.refundStatus}
+                  </p>
                 </div>
+
+                {booking.status === "cancelled" &&
+                  booking.paymentStatus === "paid" &&
+                  booking.refundStatus === "pending" && (
+                    <button
+                      type="button"
+                      onClick={() => handleProcessRefund(booking._id)}
+                      disabled={refundingId === booking._id}
+                      className="mt-4 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {refundingId === booking._id
+                        ? "Processing..."
+                        : "Process Refund"}
+                    </button>
+                  )}
 
                 {/* cancel booking */}
                 {booking.status !== "cancelled" && (

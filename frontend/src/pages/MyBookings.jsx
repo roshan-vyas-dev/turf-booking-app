@@ -5,6 +5,7 @@ function MyBookings() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cancellingId, setCancellingId] = useState(null);
 
   const fetchBookings = useCallback(async () => {
     try {
@@ -16,6 +17,21 @@ function MyBookings() {
       setLoading(false);
     }
   }, []);
+
+  const handleCancelBooking = async (bookingId) => {
+    if (!window.confirm("Are you sure you want to cancel this booking?")) {
+      return;
+    }
+    try {
+      setCancellingId(bookingId);
+      await api.patch(`/api/bookings/${bookingId}/cancel`);
+      await fetchBookings();
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to cancel bookings");
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   useEffect(() => {
     Promise.resolve().then(() => {
@@ -115,7 +131,31 @@ function MyBookings() {
               >
                 Payment: {booking.paymentStatus}
               </span>
+
+              <span
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+                  booking.refundStatus === "refunded"
+                    ? "bg-green-100 text-green-700"
+                    : booking.refundStatus === "pending"
+                      ? "bg-yellow-100 text-yellow-700"
+                      : "bg-gray-100 text-gray-700"
+                }`}
+              >
+                Refund: {booking.refundStatus}
+              </span>
             </div>
+            {/* cancel booking */}
+
+            {booking.status !== "cancelled" && (
+              <button
+                onClick={() => handleCancelBooking(booking._id)}
+                disabled={cancellingId === booking._id}
+              >
+                {cancellingId === booking._id
+                  ? "Cancelling..."
+                  : "Cancel Booking"}
+              </button>
+            )}
 
             {booking.status !== "cancelled" &&
               booking.paymentStatus !== "paid" && (
