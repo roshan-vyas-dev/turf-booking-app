@@ -9,6 +9,7 @@ import ManageTurfs from "./pages/admin/ManageTurfs";
 import ManageBookings from "./pages/admin/ManageBookings";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -16,17 +17,30 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/bookings" element={<MyBookings />} />
+        <Route
+          path="/bookings"
+          element={
+            <ProtectedRoute>
+              <MyBookings />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/register" element={<Register />} />
         <Route path="/turfs/:id" element={<TurfDetails />} />
 
         {/* admin */}
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<AdminDashboard />} />
           <Route path="turfs" element={<ManageTurfs />} />
           <Route path="bookings" element={<ManageBookings />} />
         </Route>
-        
       </Routes>
     </div>
   );
