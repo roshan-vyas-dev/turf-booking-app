@@ -75,7 +75,7 @@ const getTurfById = async (req, res) => {
 const updateTurf = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, location, pricePerHour } = req.body;
+    const { name, location, pricePerHour, availableSlots } = req.body;
 
     const turf = await Turf.findById(id);
 
@@ -88,7 +88,7 @@ const updateTurf = async (req, res) => {
       : [];
 
     const remainingImages = turf.images.filter(
-      (image) => !imagesToDelete.includes(image.publicId)
+      (image) => !imagesToDelete.includes(image.publicId),
     );
 
     if (remainingImages.length + (req.files?.length || 0) > 5) {
@@ -99,7 +99,7 @@ const updateTurf = async (req, res) => {
 
     const uploadedImages = req.files?.length
       ? await Promise.all(
-          req.files.map((file) => uploadToCloudinary(file.buffer))
+          req.files.map((file) => uploadToCloudinary(file.buffer)),
         )
       : [];
 
@@ -111,6 +111,9 @@ const updateTurf = async (req, res) => {
     turf.name = name;
     turf.location = location;
     turf.pricePerHour = Number(pricePerHour);
+    if (availableSlots !== undefined) {
+      turf.availableSlots = JSON.parse(availableSlots);
+    }
     turf.images = [...remainingImages, ...newImages];
 
     await turf.save();

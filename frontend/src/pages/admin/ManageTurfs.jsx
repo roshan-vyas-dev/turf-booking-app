@@ -30,6 +30,11 @@ function ManageTurfs() {
     end: "",
   });
 
+  const [editSlot, setEditSlot] = useState({
+    start: "",
+    end: "",
+  });
+
   useEffect(() => {
     api
       .get("/api/turfs")
@@ -66,7 +71,9 @@ function ManageTurfs() {
       name: turf.name,
       location: turf.location,
       pricePerHour: turf.pricePerHour,
+      availableSlots: turf.availableSlots || [],
     });
+    setEditSlot({ start: "", end: "" });
   };
 
   const handleUpdate = async () => {
@@ -79,6 +86,10 @@ function ManageTurfs() {
       formData.append("pricePerHour", Number(editForm.pricePerHour));
 
       formData.append("imagesToDelete", JSON.stringify(imagesToDelete));
+      formData.append(
+        "availableSlots",
+        JSON.stringify(editForm.availableSlots),
+      );
 
       selectedImages.forEach((image) => {
         formData.append("images", image);
@@ -157,6 +168,35 @@ function ManageTurfs() {
 
     setNewSlot({ start: "", end: "" });
     setError("");
+  };
+
+  const handleAddEditSlot = () => {
+    if (!editSlot.start || !editSlot.end) {
+      setError("Please select both start and end times");
+      return;
+    }
+
+    if (editSlot.start >= editSlot.end) {
+      setError("End time must be later than start time");
+      return;
+    }
+
+    setEditForm({
+      ...editForm,
+      availableSlots: [...editForm.availableSlots, editSlot],
+    });
+
+    setEditSlot({ start: "", end: "" });
+    setError("");
+  };
+
+  const handleRemoveEditSlot = (indexToRemove) => {
+    setEditForm({
+      ...editForm,
+      availableSlots: editForm.availableSlots.filter(
+        (_, index) => index !== indexToRemove,
+      ),
+    });
   };
 
   return (
@@ -282,7 +322,7 @@ function ManageTurfs() {
       {loading ? <p>Loading turfs...</p> : null}
       {error ? <p className="text-red-600">{error}</p> : null}
 
-      {!loading &&  (
+      {!loading && (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {turfs.map((turf) => (
             <div key={turf._id} className="rounded-xl bg-white p-5 shadow">
@@ -391,13 +431,66 @@ function ManageTurfs() {
                     className="w-full rounded-lg border p-2"
                   />
 
-                  <button type="button"
+                  <div className="space-y-3">
+                    <h3 className="font-semibold">Available Time Slots</h3>
+
+                    <div className="flex gap-3">
+                      <input
+                        type="time"
+                        value={editSlot.start}
+                        onChange={(e) =>
+                          setEditSlot({ ...editSlot, start: e.target.value })
+                        }
+                        className="w-full rounded-lg border p-3"
+                      />
+
+                      <input
+                        type="time"
+                        value={editSlot.end}
+                        onChange={(e) =>
+                          setEditSlot({ ...editSlot, end: e.target.value })
+                        }
+                        className="w-full rounded-lg border p-3"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAddEditSlot}
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-white"
+                    >
+                      Add Slot
+                    </button>
+
+                    {editForm.availableSlots?.map((slot, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between rounded-lg bg-gray-100 p-3"
+                      >
+                        <span>
+                          {slot.start} - {slot.end}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveEditSlot(index)}
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
                     onClick={handleUpdate}
                     className="rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700"
                   >
                     Save Changes
                   </button>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={() => {
                       setEditingTurf(null);
                       setImagesToDelete([]);
