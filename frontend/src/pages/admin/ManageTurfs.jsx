@@ -605,6 +605,7 @@ function ManageTurfs() {
                           </div>
                         </div>
                       )}
+                      
                     </div>
                   </div>
                 ))}

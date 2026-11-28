@@ -124,7 +124,7 @@ function MyBookings() {
               </div>
             </div>
 
-           <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-3">
               <span
                 className={`rounded-full px-4 py-2 text-xs font-bold capitalize ${
                   booking.status === "confirmed"
@@ -163,15 +163,17 @@ function MyBookings() {
             </div>
             {/* cancel booking */}
             <div className="mt-5 flex flex-wrap gap-3">
-              <button
-                onClick={() => handleCancelBooking(booking._id)}
-                disabled={cancellingId === booking._id}
-                className=" rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {cancellingId === booking._id
-                  ? "Cancelling..."
-                  : "Cancel Booking"}
-              </button>
+              {booking.status !== "cancelled" && (
+                <button
+                  onClick={() => handleCancelBooking(booking._id)}
+                  disabled={cancellingId === booking._id}
+                  className="rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {cancellingId === booking._id
+                    ? "Cancelling..."
+                    : "Cancel Booking"}
+                </button>
+              )}
 
               {booking.status !== "cancelled" &&
                 booking.paymentStatus !== "paid" && (
