@@ -1,5 +1,9 @@
 # TurfBook — Turf Booking & Management Platform
 
+## 🚀 Live Demo
+
+**Live Website:** https://turf-booking-app-gray.vercel.app/
+
 TurfBook is a full-stack MERN application that allows users to discover turfs, check available time slots, and book their preferred turfs online.
 
 The platform includes a dedicated admin dashboard for managing turfs and bookings, along with Razorpay Test Mode payment integration.
@@ -44,7 +48,7 @@ Built using MongoDB, Express.js, React.js, and Node.js.
 - Tailwind CSS
 - Axios
 - Vite
-- Razorpay Checkout
+- Razorpay Checkout (Test Mode)
 
 ### Backend
 - Node.js
@@ -54,13 +58,31 @@ Built using MongoDB, Express.js, React.js, and Node.js.
 - JSON Web Tokens (JWT)
 - bcrypt
 - Cloudinary
-- Razorpay
+- Razorpay API (Test Mode)
+
+### Database & Deployment
+- MongoDB Atlas
+- Vercel (Frontend)
+- Render (Backend)
 
 ### Development Tools
 - Git and GitHub
 - Postman
-- MongoDB Atlas
 - Visual Studio Code
+
+## Screenshots
+
+### Home Page
+![TurfBook Home](screenshots/home.png)
+
+### Turf Details
+![Turf Details](screenshots/turf-details.png)
+
+### Customer Bookings
+![My Bookings](screenshots/my-bookings.png)
+
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
 
 ## Project Structure
 
