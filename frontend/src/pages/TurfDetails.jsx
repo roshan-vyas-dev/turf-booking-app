@@ -87,7 +87,7 @@ function TurfDetails() {
             {/* Turf details */}
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:col-span-3">
               <img
-                src={turf.images?.[0] || "https://placehold.co/800x400"}
+                src={turf.images?.[0]?.url || "https://placehold.co/600x400"}
                 alt={turf.name}
                 className="h-64 w-full object-cover sm:h-80"
               />
